@@ -1,0 +1,42 @@
+schemaVersion: 1
+appId: potyczka
+productId: potyczka
+owner: Potyczka maintainers
+repositories:
+  - repository: potyczka
+    mappings:
+      - paths:
+          - web/**
+          - .probierz/potyczka/journeys/**
+        journeys: [race-battle-draft]
+surfaces:
+  web:
+    spec: journeys/
+    journeys: [race-battle-draft]
+    conditions:
+      PROBIERZ_LOCALE: en-US
+    env:
+      BASE_URL: POTYCZKA_BASE_URL
+journeys:
+  race-battle-draft:
+    owner: Potyczka maintainers
+    timeoutMs: 360000
+    description: With no saved progress the four races are offered; the first unlocked one starts round 1 against another race, which fights on its own to an end; a win offers three cards and picking one starts round 2 with the win counted, a loss shows the defeat and New Run offers the races again with the run counted; the page reports no error.
+    value: A player picks a race and gets a battle that plays itself out and a real choice after it, with nothing to install.
+artifacts:
+  retain:
+    pullRequestDays: 14
+    nightlyDays: 30
+    adhocDays: 7
+  redact: [TOKEN, SECRET, PASSWORD, KEY, COOKIE, AUTH]
+  pii: unlikely
+pullRequestPolicy:
+  minimumEvidence: E2
+  requiredTargets: [web]
+  requiredJourneys: [race-battle-draft]
+releasePolicy:
+  minimumEvidence: E2
+  requiredTargets: [web]
+  requiredJourneys: [race-battle-draft]
+  requireProtectedArtifacts: false
+  requireSecretScan: true
