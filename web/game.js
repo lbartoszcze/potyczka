@@ -284,6 +284,7 @@ let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
+  // https://www.bipm.org/en/measurement-units/si-prefixes
   const t = now / 1000;
   if (phase === PHASE.BATTLE) step(dt, t);
   updateFx(dt);

@@ -16,6 +16,7 @@ function required(name) {
   const value = process.env[name]?.trim();
   if (!value) {
     process.stderr.write(`${name} is not set: run this journey through \`probierz run web --app potyczka\`\n`);
+    // https://www.gnu.org/software/bash/manual/html_node/Exit-Status.html
     process.exit(2);
   }
   return value;
