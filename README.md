@@ -34,6 +34,50 @@ the ground. The shot buffer grows with shots in flight and disposes the old
 uploaded geometry before replacing its position attribute, so growth does
 not retain previous GPU buffers.
 
+## Tests
+
+The game is tested as a player plays it, in a real browser, by the journeys
+under `.probierz/potyczka/journeys/` (`probierz run web --app potyczka`, with
+`BASE_URL` naming where the game is served: a checkout's `web/` or the
+published Pages site):
+
+- `race-battle-draft.mjs`: with no saved progress the races are offered; the
+  first unlocked race picked starts round 1 against an army of another race,
+  which fights on its own until one side is gone; a win offers three cards
+  for the race and a pick starts round 2, a loss shows the defeat with a New
+  Run that offers the races again; the page shows no error.
+- `sandbox-clash.mjs`: the sandbox sets both armies from a pasted JSON
+  setup, says an empty army cannot fight, and plays the battle to a Victory
+  or Defeat marked as a sandbox match without changing the saved progress;
+  Refight reopens the builder with the same armies and Cancel returns to the
+  race picker.
+- `saved-progress.mjs`: each case starts a browser holding the saved
+  progress it names. With 10 gold, picking the Dwarves (8 gold) unlocks
+  them, spends their cost, keeps the Sandbox offered, and survives a reload;
+  the Elves (18 gold) stay locked and nothing is spent. With 625 Humans XP the
+  Humans are level 6 with every card open, while the Dwarves have their 8
+  combo and rare cards locked. Progress saved under the game's former name is
+  read, and progress that is not JSON is kept aside under
+  `potyczka-meta-v2.unreadable` with a console error while the run starts
+  fresh.
+- `demos.mjs`: the status effects page shows its six GIF demos, each loaded
+  and linked, with a link back to the game; the tier page builds each race's
+  character and states its triangles; neither fails a request or reports an
+  error.
+
+Beside the journeys, `node tests/tools/card-preview.mjs` runs the card
+artwork preview tool and holds the committed `card_preview.svg` to what it
+draws (no checkout path in it, every art file it references present).
+`node tests/probes/inventory.mjs` and `node tests/probes/missing.mjs` run
+the defect register's probes (`tests/inventory.mjs`, `tests/missing.mjs`)
+against the committed HEAD: their answers, their usage refusal, a revision
+git cannot read and a pattern git refuses.
+
+Not provoked: the Unity scaffold under `Assets/`, which needs the Unity
+editor and has no published build; a boss round (every fifth round), which
+only five won battles in a row reach, and the card effects a win's pick
+applies, both of which depend on battles the game plays out at random.
+
 ### Rendering qualification
 
 `tests/rendering/index.html?fixture=<same-origin-json-path>` is a real WebGL

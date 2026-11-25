@@ -79,6 +79,10 @@ function applySetup(s) {
   }
 }
 
+// The armies of the last sandbox fight: "Refight / Tweak" reopens the builder
+// with them, where it opened on the default armies and the setup was lost.
+let lastSetup = null;
+
 export function showSandboxBuilder(onStart, onCancel) {
   const modal = document.getElementById('sandbox');
   modal.innerHTML = `
@@ -149,6 +153,7 @@ export function showSandboxBuilder(onStart, onCancel) {
       console.error(`The setup in this link could not be read (${e.message}); it is shown in the setup box.`);
     }
   }
+  if (lastSetup) applySetup(lastSetup);
   document.getElementById('sb-fight').addEventListener('click', () => {
     const prace = document.querySelector('[data-side="p-race"]').value;
     const erace = document.querySelector('[data-side="e-race"]').value;
@@ -165,6 +170,7 @@ export function showSandboxBuilder(onStart, onCancel) {
       modal.addEventListener('change', restore, { once: true });
       return;
     }
+    lastSetup = readSetup();
     modal.classList.add('hidden');
     onStart(prace, proster, erace, eroster);
   });
