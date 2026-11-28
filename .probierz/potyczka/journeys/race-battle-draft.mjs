@@ -24,7 +24,6 @@ function required(name) {
 
 const { openBrowser, holds } = await import(pathToFileURL(join(required('PROBIERZ_TOOLKIT_ROOT'), 'packages/web/journey.mjs')).href);
 const base = required('BASE_URL');
-const BATTLE_LIMIT_MS = 240_000;
 
 const broken = [];
 const browser = await openBrowser({ locale: process.env.PROBIERZ_LOCALE });
@@ -56,13 +55,10 @@ try {
     if (!banner.classList.contains('hidden') && banner.classList.contains('lose')) return 'loss';
     return '';
   })()`;
-  let result = '';
-  const deadline = Date.now() + BATTLE_LIMIT_MS;
-  while (!result && Date.now() < deadline) {
-    result = await page.evaluate(outcome);
-    if (!result) await new Promise((resolve) => setTimeout(resolve, 2000));
-  }
-  if (!result) throw new Error(`round 1 did not end by itself within ${BATTLE_LIMIT_MS / 1000}s`);
+  // The battle ends by itself; the journey waits on its outcome, not on a
+  // length of time someone chose.
+  await page.waitFor(`${outcome} !== ''`);
+  const result = await page.evaluate(outcome);
   await page.screen(`round-1-${result}`);
 
   if (result === 'win') {

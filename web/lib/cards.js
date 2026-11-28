@@ -196,7 +196,7 @@ export function showRacePicker(meta, onPick, onMetaChange, onSandbox) {
       if (!unlocked) {
         if (!tryUnlock(meta, key)) return;
         if (onMetaChange) onMetaChange();
-        showRacePicker(meta, onPick, onMetaChange);
+        showRacePicker(meta, onPick, onMetaChange, onSandbox);
         return;
       }
       picker.classList.add('hidden');
