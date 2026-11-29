@@ -142,6 +142,12 @@ function pickTarget(u) {
   return best;
 }
 
+/** `u` standing still. */
+function halt(u) { u.vx = 0; u.vz = 0; }
+
+/** `u`'s swing started over, no hit dealt yet. */
+function restartSwing(u) { u.swingT = 0; u.hitDealt = false; }
+
 function step(dt, t) {
   applyTerrain(units, currentMapKey, dt, t, spawnFx);
   tickRaceClass(units, dt, t, spawnFx);
@@ -156,9 +162,9 @@ function step(dt, t) {
     const kiteAt = u.range * kr;
     if (dist < u.range) {
       if (kiteAt && dist < kiteAt) { u.vx = -(dx/dist) * u.speed * 0.75; u.vz = -(dz/dist) * u.speed * 0.75; }
-      else { u.vx = 0; u.vz = 0; }
+      else halt(u);
       u.swingT += dt;
-      if (u.swingT >= u.swingPeriod) { u.swingT = 0; u.hitDealt = false; }
+      if (u.swingT >= u.swingPeriod) restartSwing(u);
       const sp = u.swingT / u.swingPeriod;
       if (sp > 0.55 && !u.hitDealt) {
         u.hitDealt = true;
@@ -174,7 +180,7 @@ function step(dt, t) {
         }
       }
     } else {
-      u.swingT = 0; u.hitDealt = false;
+      restartSwing(u);
       u.vx = (dx / dist) * u.speed;
       u.vz = (dz / dist) * u.speed;
     }

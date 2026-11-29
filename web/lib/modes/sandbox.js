@@ -53,7 +53,9 @@ function readComp(side) {
   const out = {};
   for (const c of CLASSES) {
     const inp = document.querySelector(`input[data-side="${side}"][data-klass="${c.id}"]`);
-    out[c.id] = Math.max(0, Math.min(20, parseInt(inp.value, 10) || 0));
+    // A blank or unreadable count fields none of that class.
+    const count = Number.parseInt(inp.value, 10);
+    out[c.id] = Number.isNaN(count) ? 0 : Math.max(0, Math.min(20, count));
   }
   return out;
 }
@@ -78,6 +80,10 @@ function applySetup(s) {
     }
   }
 }
+
+// The armies of the last sandbox fight: "Refight / Tweak" reopens the builder
+// with them, where it opened on the default armies and the setup was lost.
+let lastSetup = null;
 
 export function showSandboxBuilder(onStart, onCancel) {
   const modal = document.getElementById('sandbox');
@@ -149,6 +155,7 @@ export function showSandboxBuilder(onStart, onCancel) {
       console.error(`The setup in this link could not be read (${e.message}); it is shown in the setup box.`);
     }
   }
+  if (lastSetup) applySetup(lastSetup);
   document.getElementById('sb-fight').addEventListener('click', () => {
     const prace = document.querySelector('[data-side="p-race"]').value;
     const erace = document.querySelector('[data-side="e-race"]').value;
@@ -165,6 +172,7 @@ export function showSandboxBuilder(onStart, onCancel) {
       modal.addEventListener('change', restore, { once: true });
       return;
     }
+    lastSetup = readSetup();
     modal.classList.add('hidden');
     onStart(prace, proster, erace, eroster);
   });
