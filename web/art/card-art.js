@@ -47,7 +47,7 @@ G.darkwave = '<g opacity="0.6"><path d="M14 56 Q26 44 38 56 Q50 68 62 56 Q74 44 
 G.scythe = '<line x1="28" y1="14" x2="68" y2="86" stroke="url(#w-~U~)" stroke-width="4" stroke-linecap="round"/><line x1="30" y1="16" x2="68" y2="84" stroke="#1a0c08" stroke-width="0.6"/><circle cx="68" cy="86" r="3" fill="url(#g-~U~)" stroke="#3a1a05" stroke-width="0.4"/><path d="M28 14 Q70 8 72 22 Q56 18 36 28 Q30 22 28 14 Z" fill="url(#m-~U~)" stroke="#1a1a20" stroke-width="1.1"/><path d="M28 14 Q70 8 72 22 Q60 14 36 18 Q30 18 28 14 Z" fill="#fff" opacity="0.3"/><line x1="28" y1="14" x2="44" y2="14" stroke="#fff" stroke-width="0.7" opacity="0.85"/>';
 
 function pickGlyph(card) {
-  const id = card.id || '', kind = card.kind || '', kl = card.klass || '';
+  const id = (typeof card.id === "string" && card.id !== "" ? card.id : ''), kind = (typeof card.kind === "string" && card.kind !== "" ? card.kind : ''), kl = (typeof card.klass === "string" && card.klass !== "" ? card.klass : '');
   if (id === 'd_quake' || id === 'd_mount') return 'mountain';
   if (id === 'h_fire' || id.includes('flame')) return 'flame';
   if (id === 'd_forge') return 'anvil';
@@ -88,13 +88,13 @@ function pickGlyph(card) {
 export function cardArtSvg(card, race) {
   const u = (++cnt).toString(36);
   const c = RACE_COLORS[race] || RACE_COLORS.humans;
-  const glow = TIER_GLOW[card.tier] || '#888';
+  const glow = (typeof TIER_GLOW[card.tier] === "string" && TIER_GLOW[card.tier] !== "" ? TIER_GLOW[card.tier] : '#888');
   const key = pickGlyph(card);
   const useImage = G[key] !== undefined;
   const glyph = useImage
     ? `<image href="${ART_BASE}/${key}.svg" x="6" y="6" width="88" height="88" preserveAspectRatio="xMidYMid meet" filter="url(#tint-${u})"/>`
     : (G.sword).replaceAll('~U~', u);
-  const scene = SCENES[c.scene] || '';
+  const scene = (typeof SCENES[c.scene] === "string" && SCENES[c.scene] !== "" ? SCENES[c.scene] : '');
   return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
   <defs>
     <linearGradient id="bg-${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${c.bg1}"/><stop offset="100%" stop-color="${c.bg2}"/></linearGradient>
