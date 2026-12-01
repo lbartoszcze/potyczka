@@ -9,8 +9,11 @@ import { fileURLToPath, pathToFileURL } from 'url';
 // art anywhere else.
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, '../..');
-globalThis.window = { CARD_ART_BASE: relative(HERE, resolve(REPO, 'web/art/cards')) };
-const { cardArtSvg } = await import(pathToFileURL(resolve(REPO, 'web/art/card-art.js')).href);
+// Glina's card art as the release carries it (node tools/release/build.mjs):
+// the game draws the cards with Glina's own modules, pinned in pins.json.
+const BUILT = resolve(REPO, '.wisent-output/web/glina');
+globalThis.window = { CARD_ART_BASE: relative(HERE, resolve(BUILT, 'assets/cards')) };
+const { cardArtSvg } = await import(pathToFileURL(resolve(BUILT, 'art/card-art.js')).href);
 
 const SAMPLES = [
   { race: 'humans',    cards: [

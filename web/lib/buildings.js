@@ -26,7 +26,7 @@ export const BUILDINGS = {
     id: 'mine', name: 'Mine', icon: '⛏️',
     desc: '+1 warrior every 2 rounds',
     apply: (roster, race, b) => {
-      b.tick = (b.tick || 0) + 1;
+      b.tick = ((typeof b.tick === "number" ? b.tick : 0)) + 1;
       if (b.tick % 2 === 0) spawnRecruit(roster, race);
     },
   },
