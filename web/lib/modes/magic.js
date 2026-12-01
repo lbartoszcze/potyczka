@@ -43,8 +43,8 @@ export function applyMagicHit(caster, target, ctx) {
     target.recoilStart = t;
     target.recoilDirX = -dx / dist;
     target.recoilDirZ = -dz / dist;
-    target.burnUntil = Math.max(target.burnUntil || 0, t + 3.0);
-    target.burnDps = Math.max(target.burnDps || 0, baseDmg * 0.4);
+    target.burnUntil = Math.max((typeof target.burnUntil === "number" ? target.burnUntil : 0), t + 3.0);
+    target.burnDps = Math.max((typeof target.burnDps === "number" ? target.burnDps : 0), baseDmg * 0.4);
     spawnFx(target.x, target.z, 1.0, 0xff5530, 0.4);
     return true;
   }
@@ -65,7 +65,7 @@ export function applyMagicHit(caster, target, ctx) {
   if (school === 'summon') {
     target.hp -= baseDmg * 0.4;
     spawnFx(target.x, target.z, 0.55, 0x9be2ff, 0.2);
-    caster.summonCount = (caster.summonCount || 0) + 1;
+    caster.summonCount = ((typeof caster.summonCount === "number" ? caster.summonCount : 0)) + 1;
     if (caster.summonCount % 2 === 0 && addUnit) {
       const stats = { hp: 55, currentHp: 55, maxHp: 55, damage: 14, speed: 7.5, range: 2.0, klass: 'infantry' };
       const u = makeUnit(caster.team, caster.x + (Math.random() - 0.5) * 2, caster.z + (Math.random() - 0.5) * 2, stats, 'skeletons');

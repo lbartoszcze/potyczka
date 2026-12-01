@@ -134,7 +134,7 @@ function buildLimb(verts, colors, idx, palette, path, mirrorX, capColorName) {
   return starts;
 }
 
-function addFaceFeatures(verts, colors, idx, palette, opts = {}) {
+function addFaceFeatures(verts, colors, idx, palette, opts) {
   // Glowing eye dots inside the visor slot
   const eye = new THREE.Color(opts.eyeGlow != null ? opts.eyeGlow : 0xffaa30);
   addBox(verts, colors, idx, eye, -0.05, 2.06, 0.272, 0.018, 0.014, 0.006);
@@ -177,7 +177,9 @@ function paletteFor(opts) {
   return { skin, armor, helmet, pants, boot, belt, collar, gauntlet };
 }
 
-export function sculptHumanoid(opts = {}) {
+export function sculptHumanoid(stated) {
+  // A humanoid asked for with no options is the plain one: no beard, horns, cape or shield colour of its own.
+  const opts = { ...stated };
   const palette = paletteFor(opts);
   const verts = []; const colors = []; const idx = [];
   buildTorso(verts, colors, idx, palette);

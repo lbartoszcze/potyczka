@@ -55,7 +55,7 @@ export function makeUnit(teamIdx, x, z, stats, raceKey) {
     body.userData = {};
     playClip(gltfRig, 'Idle');
   } else {
-    body = makeBody(team, raceKey, stats?.armorTier || 0, stats?.weaponTier || 0, stats?.klass, raceKey, weaponStyle);
+    body = makeBody(team, raceKey, (typeof stats?.armorTier === "number" ? stats?.armorTier : 0), (typeof stats?.weaponTier === "number" ? stats?.weaponTier : 0), stats?.klass, raceKey, weaponStyle);
   }
   const ring = makeRing(team);
   const hp = makeHpBar();
@@ -63,7 +63,7 @@ export function makeUnit(teamIdx, x, z, stats, raceKey) {
   let bodyBaseY = 0;
   let wingsRig = null;
   if (stats?.klass === 'cavalry') { root.add(makeHorse(team)); bodyBaseY = 1.45; body.position.y = bodyBaseY; }
-  if (stats?.klass === 'flyer') { const swarm = (stats.maxHp || 0) < 50; wingsRig = makeWings(team, raceKey, swarm); body.add(wingsRig); if (swarm) body.scale.multiplyScalar(0.6); }
+  if (stats?.klass === 'flyer') { const swarm = ((typeof stats.maxHp === "number" ? stats.maxHp : 0)) < 50; wingsRig = makeWings(team, raceKey, swarm); body.add(wingsRig); if (swarm) body.scale.multiplyScalar(0.6); }
   const statusAuras = buildStatusAuras();
   body.add(statusAuras);
 
@@ -77,14 +77,15 @@ export function makeUnit(teamIdx, x, z, stats, raceKey) {
     twoHand: body.userData.twoHand,
     gltfRig,
     team: teamIdx,
-    raceKey: raceKey || 'humans',
+    raceKey: (typeof raceKey === "string" && raceKey !== "" ? raceKey : 'humans'),
     maxHp: stats ? stats.hp : MAX_HP,
     hp: stats ? stats.hp : MAX_HP,
     damage: stats ? stats.damage : 22,
     speed: stats ? stats.speed : 7,
     range: stats ? stats.range : 2.4,
-    swingPeriod: stats?.swingPeriod || SWING_PERIOD[raceKey] || 1.0,
-    klass: stats?.klass || 'infantry',
+    // A unit's own swing period, else its race's, else one second.
+    swingPeriod: typeof stats?.swingPeriod === 'number' ? stats.swingPeriod : (typeof SWING_PERIOD[raceKey] === 'number' ? SWING_PERIOD[raceKey] : 1.0),
+    klass: (typeof stats?.klass === "string" && stats?.klass !== "" ? stats?.klass : 'infantry'),
     weaponStyle, weaponAnim: animForWeapon(weaponStyle),
     swingT: 0,
     hitDealt: false,
@@ -118,7 +119,7 @@ export function updateUnitVisuals(u, camera, t) {
     const eased = 1 - Math.pow(1 - p, 2);
     u.body.rotation.x = eased * u.deathFall * 0.7;
     u.body.rotation.z = eased * 0.15;
-    u.body.position.y = (u.bodyBaseY || 0) - 0.6 * eased;
+    u.body.position.y = ((typeof u.bodyBaseY === "number" ? u.bodyBaseY : 0)) - 0.6 * eased;
     return;
   }
 
@@ -137,9 +138,9 @@ export function updateUnitVisuals(u, camera, t) {
   const attacking = !moving && tgt && dSq < (u.range + 0.5) ** 2;
   let armA = 0, tilt = 0, bobY = 0, armZ = 0, armRotZ = 0;
   if (attacking) {
-    const sp = (u.swingT || 0) / (u.swingPeriod || 1.0);
-    const r = weaponPose(u.weaponAnim || 'slash', sp);
-    armA = r.armA; tilt = r.tilt; armZ = r.armZ || 0; armRotZ = r.armRotZ || 0;
+    const sp = ((typeof u.swingT === "number" ? u.swingT : 0)) / ((typeof u.swingPeriod === "number" ? u.swingPeriod : 1.0));
+    const r = weaponPose((typeof u.weaponAnim === "string" && u.weaponAnim !== "" ? u.weaponAnim : 'slash'), sp);
+    armA = r.armA; tilt = r.tilt; armZ = (typeof r.armZ === "number" ? r.armZ : 0); armRotZ = (typeof r.armRotZ === "number" ? r.armRotZ : 0);
   } else if (moving) {
     const ph = t * 9 + u.x * 0.7;
     bobY = Math.abs(Math.sin(ph)) * 0.11;
@@ -147,12 +148,12 @@ export function updateUnitVisuals(u, camera, t) {
   }
   if (u.weaponArm) { u.weaponArm.rotation.x = armA; u.weaponArm.rotation.z = armRotZ; u.weaponArm.position.z = armZ; }
   if (!attacking && u.attackTarget && u.attackTarget.attackTarget === u && u.weaponArm) {
-    const tsp = (u.attackTarget.swingT || 0) / (u.attackTarget.swingPeriod || 1.0);
+    const tsp = ((typeof u.attackTarget.swingT === "number" ? u.attackTarget.swingT : 0)) / ((typeof u.attackTarget.swingPeriod === "number" ? u.attackTarget.swingPeriod : 1.0));
     if (tsp > 0.30 && tsp < 0.55) u.weaponArm.rotation.x = -1.2;
   }
   let shieldA = 0;
   if (tgt) {
-    const sp = (u.swingT || 0) / (u.swingPeriod || 1.0);
+    const sp = ((typeof u.swingT === "number" ? u.swingT : 0)) / ((typeof u.swingPeriod === "number" ? u.swingPeriod : 1.0));
     shieldA = !attacking ? -0.5
             : sp < 0.35 ? -0.4 - 0.5 * (sp / 0.35)
             : sp < 0.55 ? -0.9 + 0.6 * ((sp - 0.35) / 0.20)
@@ -171,11 +172,11 @@ export function updateUnitVisuals(u, camera, t) {
     const age = t - u.recoilStart;
     if (age < 0.20) {
       const fade = 1 - age / 0.20;
-      recX = (u.recoilDirX || 0) * 0.22 * fade;
-      recZ = (u.recoilDirZ || 0) * 0.22 * fade;
+      recX = ((typeof u.recoilDirX === "number" ? u.recoilDirX : 0)) * 0.22 * fade;
+      recZ = ((typeof u.recoilDirZ === "number" ? u.recoilDirZ : 0)) * 0.22 * fade;
     } else u.recoilStart = null;
   }
-  u.body.position.set(recX, (u.bodyBaseY || 0) + bobY, recZ);
+  u.body.position.set(recX, ((typeof u.bodyBaseY === "number" ? u.bodyBaseY : 0)) + bobY, recZ);
   if (u.wingsRig) {
     const flap = Math.sin(t * 12 + u.x * 0.3) * 0.5;
     u.wingsRig.userData.wingL.rotation.z = 0.15 + flap;
