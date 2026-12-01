@@ -32,3 +32,9 @@ Thumbs.db
 # A run's screenshots and other throwaway evidence
 .work-test/
 .build/
+
+# The browser game's release as tools/release/build.mjs builds it
+.wisent-output/web/
+.wisent-output/build/
+dist/
+node_modules/
