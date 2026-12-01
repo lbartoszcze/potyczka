@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{own.name}} — auto-battle roguelike</title>
+  <link rel="stylesheet" href="style/frame.css">
+  <link rel="stylesheet" href="style/panels.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/three.module.js",
+      "three/addons/": "./vendor/three/addons/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="game"></canvas>
+    <div id="hud">
+      <span id="round-label">Round 1</span>
+      <span id="score-label">0 wins</span>
+      <span id="roster-label">— alive</span>
+    </div>
+    <div id="picks"></div>
+    <div id="spells"></div>
+    <div id="buildings"></div>
+    <div id="round-toast"></div>
+  </div>
+  <div id="cardpicker" class="hidden">
+    <h2 id="cardpicker-title">Victory — choose a blessing</h2>
+    <div id="cards"></div>
+  </div>
+  <div id="sandbox" class="hidden"></div>
+  <div id="banner" class="hidden"></div>
+  <div id="save-tools">
+    <button id="save-export" type="button">Export save</button>
+    <button id="save-import" type="button">Import save</button>
+    <input id="save-file" type="file" accept="application/json,.json" hidden>
+  </div>
+  <script type="module" src="game.js"></script>
+</body>
+</html>

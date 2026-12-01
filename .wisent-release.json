@@ -1,6 +1,58 @@
 {
   "schema_version": 1,
   "product": "potyczka",
-  "releases": false,
-  "reason": "The browser game under web/ is published by the repository's GitHub Pages workflow on each push to main that changes it, and the Unity project is opened from source in the editor; no Stado release builds, stages or promotes either."
+  "releases": true,
+  "version_source": {
+    "kind": "json",
+    "path": "package.json",
+    "pointer": "/version"
+  },
+  "platforms": {
+    "web": {
+      "runner_platform": "darwin-arm64",
+      "quality": [
+        {
+          "name": "save-file",
+          "argv": ["node", "tests/progress/save-file.mjs"],
+          "kind": "test"
+        }
+      ],
+      "build": {
+        "argv": ["node", "tools/release/build.mjs"]
+      },
+      "stage": {
+        "dist/potyczka-web.tar.gz": "potyczka-web.tar.gz",
+        "dist/potyczka-web.tar.gz.sha256": "potyczka-web.tar.gz.sha256",
+        "dist/SOURCE_REVISION": "SOURCE_REVISION"
+      },
+      "tests": [
+        {
+          "name": "card-preview",
+          "argv": ["node", "tests/tools/card-preview.mjs"]
+        },
+        {
+          "name": "one-round-in-a-browser",
+          "argv": ["node", "tools/release/one-round.mjs"]
+        },
+        {
+          "name": "staged-web-serves",
+          "argv": ["stado", "web", "staged", "dist/potyczka-web.tar.gz", "/"]
+        }
+      ],
+      "secret_env": {}
+    }
+  },
+  "promotion": {
+    "channels": ["candidate", "stable"],
+    "reconcile": false
+  },
+  "deliveries": [
+    {
+      "name": "site",
+      "platform": "web",
+      "argv": ["stado", "release", "stage"],
+      "required": true,
+      "secret_env": {}
+    }
+  ]
 }
