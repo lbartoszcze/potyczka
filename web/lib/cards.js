@@ -88,35 +88,36 @@ export function applyCard(card, roster, spells, race, buildings) {
   const base = RACES[race].base;
   if (card.kind === 'armor') {
     for (const w of roster) {
-      const bonus = card.hp || 0;
+      const bonus = (typeof card.hp === "number" ? card.hp : 0);
       w.maxHp += bonus;
       w.currentHp = Math.min(w.maxHp, w.currentHp + bonus);
       if (card.speedDelta) w.speed = Math.max(2, w.speed + card.speedDelta);
       if (card.range)      w.range += card.range;
-      w.armorTier = (w.armorTier || 0) + 1;
+      w.armorTier = ((typeof w.armorTier === "number" ? w.armorTier : 0)) + 1;
     }
   } else if (card.kind === 'weapon') {
     for (const w of roster) {
       if (card.damage) w.damage += card.damage;
       if (card.range)  w.range  += card.range;
-      w.weaponTier = (w.weaponTier || 0) + 1;
+      w.weaponTier = ((typeof w.weaponTier === "number" ? w.weaponTier : 0)) + 1;
     }
   } else if (card.kind === 'recruit') {
-    const mult = card.mult || 1;
-    const hpBonus = card.hpBonus || 0;
-    const dmgBonus = card.dmgBonus || 0;
-    const klass = card.klass || 'infantry';
-    const k = { ...(KLASS[klass] || KLASS.infantry), ...(card.klassOverride || {}) };
-    const aT = roster[0]?.armorTier || 0;
-    const wT = roster[0]?.weaponTier || 0;
-    for (let i = 0; i < (card.amount || 1); i++) {
+    const mult = (typeof card.mult === "number" ? card.mult : 1);
+    const hpBonus = (typeof card.hpBonus === "number" ? card.hpBonus : 0);
+    const dmgBonus = (typeof card.dmgBonus === "number" ? card.dmgBonus : 0);
+    const klass = (typeof card.klass === "string" && card.klass !== "" ? card.klass : 'infantry');
+    // A card of a class with no stats of its own fights as infantry; spreading an absent override adds nothing.
+  const k = { ...(Object.hasOwn(KLASS, klass) ? KLASS[klass] : KLASS.infantry), ...card.klassOverride };
+    const aT = (typeof roster[0]?.armorTier === "number" ? roster[0]?.armorTier : 0);
+    const wT = (typeof roster[0]?.weaponTier === "number" ? roster[0]?.weaponTier : 0);
+    for (let i = 0; i < ((typeof card.amount === "number" ? card.amount : 1)); i++) {
       const maxHp = Math.round((base.hp * mult + hpBonus) * k.hpMul);
       roster.push({
         maxHp, currentHp: maxHp,
         damage: Math.round((base.damage * mult + dmgBonus) * k.dmgMul),
         speed: k.speed ?? base.speed * mult,
         range: k.range ?? base.range,
-        klass, swingPeriod: k.swing, hoverY: k.y || 0,
+        klass, swingPeriod: k.swing, hoverY: (typeof k.y === "number" ? k.y : 0),
         armorTier: aT, weaponTier: wT,
       });
     }
@@ -135,9 +136,9 @@ function _renderPicks() {
   bar.innerHTML = '';
   for (const c of _picks) {
     const el = document.createElement('div');
-    el.className = `pick ${c.kind || ''}`;
+    el.className = `pick ${(typeof c.kind === "string" && c.kind !== "" ? c.kind : '')}`;
     el.textContent = c.icon;
-    el.title = `${c.name} — ${c.desc || ''}`;
+    el.title = `${c.name} — ${(typeof c.desc === "string" && c.desc !== "" ? c.desc : '')}`;
     bar.appendChild(el);
   }
 }
@@ -147,7 +148,7 @@ const TIER_LEVEL = { common: 1, combo: 3, rare: 6 };
 
 export function pickThree(race, factionLv = 1, rng = Math.random) {
   const all = RACES[race].cards;
-  const allowed = all.filter(c => factionLv >= (TIER_LEVEL[c.tier] || 1));
+  const allowed = all.filter(c => factionLv >= ((typeof TIER_LEVEL[c.tier] === "number" ? TIER_LEVEL[c.tier] : 1)));
   const pool = (allowed.length ? allowed : all).slice();
   const out = [];
   while (out.length < 3 && pool.length) {
@@ -159,7 +160,7 @@ export function pickThree(race, factionLv = 1, rng = Math.random) {
 
 function lockedCount(race, factionLv) {
   let n = 0;
-  for (const c of RACES[race].cards) if (factionLv < (TIER_LEVEL[c.tier] || 1)) n++;
+  for (const c of RACES[race].cards) if (factionLv < ((typeof TIER_LEVEL[c.tier] === "number" ? TIER_LEVEL[c.tier] : 1))) n++;
   return n;
 }
 
@@ -174,9 +175,9 @@ export function showRacePicker(meta, onPick, onMetaChange, onSandbox) {
     const r = RACES[key];
     const unlocked = isUnlocked(meta, key);
     const cost = unlockCost(key);
-    const best = meta.best[key] || 0;
+    const best = (typeof meta.best[key] === "number" ? meta.best[key] : 0);
     const fLv = factionLevel(meta, key);
-    const fXp = meta.factionXp?.[key] || 0;
+    const fXp = (typeof meta.factionXp?.[key] === "number" ? meta.factionXp?.[key] : 0);
     const nextThresh = xpForLevel(fLv + 1);
     const lockedCards = lockedCount(key, fLv);
     const el = document.createElement('div');
@@ -196,7 +197,7 @@ export function showRacePicker(meta, onPick, onMetaChange, onSandbox) {
       if (!unlocked) {
         if (!tryUnlock(meta, key)) return;
         if (onMetaChange) onMetaChange();
-        showRacePicker(meta, onPick, onMetaChange);
+        showRacePicker(meta, onPick, onMetaChange, onSandbox);
         return;
       }
       picker.classList.add('hidden');

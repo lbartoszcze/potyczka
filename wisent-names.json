@@ -1,0 +1,36 @@
+{
+  "generated_by": "stado product name sync",
+  "decided_in": "the product's record in stado/catalog/products.yml; change a name with `stado product name set`",
+  "own": {
+    "id": "potyczka",
+    "name": "Potyczka",
+    "program": "potyczka",
+    "programs": [
+      "potyczka"
+    ],
+    "state_directory": ".potyczka",
+    "environment_prefix": "POTYCZKA_",
+    "site": "https://potyczka.wisent.com",
+    "address": "potyczka.wisent.com",
+    "unit_label": "com.wisent.potyczka",
+    "owner_repository": "lbartoszcze/potyczka",
+    "former_ids": []
+  },
+  "authority": {
+    "id": "stado",
+    "name": "Stado",
+    "program": "stado",
+    "programs": [
+      "stado"
+    ],
+    "state_directory": ".stado",
+    "environment_prefix": "STADO_",
+    "site": "https://stado.wisent.com",
+    "address": "stado.wisent.com",
+    "unit_label": "com.wisent.stado",
+    "owner_repository": "wisent-ai/stado",
+    "former_ids": []
+  },
+  "family": null,
+  "products": {}
+}
