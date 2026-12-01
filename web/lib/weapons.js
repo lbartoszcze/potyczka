@@ -17,7 +17,7 @@ export function deriveWeaponStyle(raceKey, klass, override = null) {
 }
 
 const ANIM_FOR_STYLE = { sword: 'slash', axe: 'chop', scythe: 'slash', bow: 'bow', staff: 'cast', spear: 'thrust', pike: 'thrust', lance: 'thrust', halberd: 'chop', mace: 'swing' };
-export function animForWeapon(style) { return ANIM_FOR_STYLE[style] || 'slash'; }
+export function animForWeapon(style) { return (typeof ANIM_FOR_STYLE[style] === "string" && ANIM_FOR_STYLE[style] !== "" ? ANIM_FOR_STYLE[style] : 'slash'); }
 
 export function weaponPose(anim, sp) {
   if (anim === 'thrust') {

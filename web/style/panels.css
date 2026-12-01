@@ -200,3 +200,6 @@
 .sandbox-json-buttons button { padding: 6px 14px; font-size: 12px; background: var(--panel-strong); color: var(--ink); border: 1px solid #2c374a; border-radius: 6px; cursor: pointer; font-family: inherit; }
 
 .hidden { display: none !important; }
+
+#save-tools { position: fixed; left: 12px; bottom: 12px; display: flex; gap: 8px; z-index: 5; }
+#save-tools button { padding: 6px 12px; font-size: 12px; background: var(--panel-strong); color: var(--ink); border: 1px solid #2c374a; border-radius: 6px; cursor: pointer; font-family: inherit; }
