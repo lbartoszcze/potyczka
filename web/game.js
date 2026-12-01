@@ -4,13 +4,14 @@ import { setProjectiles } from './render/projectiles.js';
 import { makeUnit, updateUnitVisuals } from './units.js';
 import { RACES, applyCard, showCardPicker, showRacePicker } from './lib/cards.js';
 import { loadMeta, saveMeta, awardRoundXp, awardRunEndXp, recordRunEnd,
-         levelFor, factionLevel } from './lib/run/progress.js';
+         levelFor, factionLevel, exportedMeta, importedMeta } from './lib/run/progress.js';
 import { runAllSpells } from './lib/spells.js';
 import { applyBuildings, buildingHealBonus, placeBuildings } from './lib/buildings.js';
 import { isBossRound, bossRoster, bossForRound, swapToBossMesh } from './lib/bosses.js';
 import { showSandboxBuilder, showSandboxResult } from './lib/modes/sandbox.js';
 import { applyVariantHit, tickRaceClass, applyRaceBuffsAtSpawn } from './lib/modes/race-class.js';
 import { PHASE, nextPhase } from './lib/run/phase.js';
+import { enemyRosterForRound, makeBaseRoster } from './lib/run/rosters.js';
 
 const TEAM_BLUE = 0;
 const TEAM_RED = 1;
@@ -34,30 +35,6 @@ const enterPhase = (next) => { phase = nextPhase(phase, next); };
 const buildingMeshes = [], units = [], projectiles = [];
 const PROJ_TTL = 0.12, RANGED_THRESHOLD = 3.0;
 
-function makeBaseRoster(race) {
-  const b = RACES[race].base;
-  const out = [];
-  for (let i = 0; i < b.count; i++) {
-    out.push({ maxHp: b.hp, currentHp: b.hp, damage: b.damage, speed: b.speed, range: b.range });
-  }
-  return out;
-}
-
-function enemyRosterForRound(n, raceKey) {
-  const base = RACES[raceKey].base;
-  const hpScale = 0.70 + (n - 1) * 0.12;
-  const dmgScale = 0.70 + (n - 1) * 0.10;
-  const countScale = 0.65 + (n - 1) * 0.12;
-  const count = Math.max(3, Math.round(base.count * countScale));
-  const hp = Math.max(20, Math.round(base.hp * hpScale));
-  const dmg = Math.max(6, Math.round(base.damage * dmgScale));
-  const out = [];
-  for (let i = 0; i < count; i++) {
-    out.push({ maxHp: hp, currentHp: hp, damage: dmg, speed: base.speed * 0.92, range: base.range });
-  }
-  return out;
-}
-
 function clearArmies() {
   for (const u of units) scene.remove(u.mesh);
   units.length = 0;
@@ -79,7 +56,7 @@ function spawnRoster(teamIdx, roster, baseZ, raceKey) {
     u.damage = w.damage; u.baseSpeed = u.speed = w.speed; u.baseRange = u.range = w.range;
     u.kiteRatio = w.kiteRatio;
     u.rosterIdx = i; u.bossId = w.bossId; u.isBoss = !!w.isBoss;
-    u.mesh.position.y = w.hoverY || 0;
+    u.mesh.position.y = (typeof w.hoverY === "number" ? w.hoverY : 0);
     units.push(u);
     scene.add(u.mesh);
     if (u.isBoss) swapToBossMesh(u, scene);
@@ -142,6 +119,12 @@ function pickTarget(u) {
   return best;
 }
 
+/** `u` standing still. */
+function halt(u) { u.vx = 0; u.vz = 0; }
+
+/** `u`'s swing started over, no hit dealt yet. */
+function restartSwing(u) { u.swingT = 0; u.hitDealt = false; }
+
 function step(dt, t) {
   applyTerrain(units, currentMapKey, dt, t, spawnFx);
   tickRaceClass(units, dt, t, spawnFx);
@@ -156,9 +139,9 @@ function step(dt, t) {
     const kiteAt = u.range * kr;
     if (dist < u.range) {
       if (kiteAt && dist < kiteAt) { u.vx = -(dx/dist) * u.speed * 0.75; u.vz = -(dz/dist) * u.speed * 0.75; }
-      else { u.vx = 0; u.vz = 0; }
+      else halt(u);
       u.swingT += dt;
-      if (u.swingT >= u.swingPeriod) { u.swingT = 0; u.hitDealt = false; }
+      if (u.swingT >= u.swingPeriod) restartSwing(u);
       const sp = u.swingT / u.swingPeriod;
       if (sp > 0.55 && !u.hitDealt) {
         u.hitDealt = true;
@@ -174,7 +157,7 @@ function step(dt, t) {
         }
       }
     } else {
-      u.swingT = 0; u.hitDealt = false;
+      restartSwing(u);
       u.vx = (dx / dist) * u.speed;
       u.vz = (dz / dist) * u.speed;
     }
@@ -279,6 +262,36 @@ function startGame() {
     startRound();
   }, () => saveMeta(meta), () => startSandboxFromBuilder());
 }
+
+// The player's progress as a file (operator decision D3 of potyczka/game):
+// Export save downloads it; Import save reads one back, checks it whole and
+// only then replaces the progress in play, refusing in the banner a file
+// that is no save. An import between rounds starts over at the race picker
+// with what the file holds.
+document.getElementById('save-export').addEventListener('click', () => {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([exportedMeta(meta)], { type: 'application/json' }));
+  link.download = 'potyczka-save.json';
+  link.click();
+  URL.revokeObjectURL(link.href);
+});
+const saveFile = document.getElementById('save-file');
+document.getElementById('save-import').addEventListener('click', () => saveFile.click());
+saveFile.addEventListener('change', async () => {
+  const [file] = saveFile.files;
+  saveFile.value = '';
+  if (!file) return;
+  try {
+    const imported = importedMeta(await file.text());
+    for (const key of Object.keys(meta)) delete meta[key];
+    Object.assign(meta, imported);
+    saveMeta(meta);
+    startGame();
+  } catch (error) {
+    banner.textContent = `The save was not imported: ${error.message}`;
+    banner.classList.remove('hidden');
+  }
+});
 
 let last = performance.now();
 function frame(now) {

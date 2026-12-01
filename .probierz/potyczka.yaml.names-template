@@ -1,0 +1,53 @@
+schemaVersion: 1
+appId: potyczka
+productId: potyczka
+owner: {{own.name}} maintainers
+repositories:
+  - repository: potyczka
+    mappings:
+      - paths:
+          - web/**
+          - .probierz/potyczka/journeys/**
+        journeys: [race-battle-draft, sandbox-clash, saved-progress, demos]
+surfaces:
+  web:
+    spec: journeys/
+    journeys: [race-battle-draft, sandbox-clash, saved-progress, demos]
+    conditions:
+      PROBIERZ_LOCALE: en-US
+    env:
+      BASE_URL: {{own.environment_prefix}}BASE_URL
+journeys:
+  race-battle-draft:
+    owner: {{own.name}} maintainers
+    description: With no saved progress the four races are offered; the first unlocked one starts round 1 against another race, which fights on its own to an end; a win offers three cards and picking one starts round 2 with the win counted, a loss shows the defeat and New Run offers the races again with the run counted; the page reports no error.
+    value: A player picks a race and gets a battle that plays itself out and a real choice after it, with nothing to install.
+  sandbox-clash:
+    owner: {{own.name}} maintainers
+    description: From the race picker the sandbox opens; a pasted JSON setup sets both armies, an empty army is refused on the Fight button, and the fight plays out on its own to a result marked as a sandbox match that leaves saved progress unchanged; Refight reopens the builder with the same armies and Cancel returns to the race picker; the page reports no error.
+    value: A player tries any matchup at once and can tweak and refight it without losing their setup or their progress.
+  saved-progress:
+    owner: {{own.name}} maintainers
+    description: With 10 gold saved, picking the Dwarves (8 gold) unlocks them, spends their cost, keeps the Sandbox offered and stays so after a reload, while picking the Elves (18 gold) changes nothing; with 625 Humans XP the Humans are level 6 with every card open while the Dwarves have their combo and rare cards locked; progress saved under the game's former name is read as the player's; progress that is not JSON is kept aside under potyczka-meta-v2.unreadable, the console says so, and the run starts fresh.
+    value: What a player earned stays theirs between visits, buys exactly what it can, and a damaged save costs them a fresh start rather than a broken game.
+  demos:
+    owner: {{own.name}} maintainers
+    description: The status effects page shows its six demos, each a GIF that loads and links to itself, with a link back to the game; the tier page builds each race's procedural character and says how many triangles it has; neither page fails a request or reports an error.
+    value: The showcase pages a player is sent to show what the game looks like instead of broken images.
+artifacts:
+  retain:
+    pullRequestDays: 14
+    nightlyDays: 30
+    adhocDays: 7
+  redact: [TOKEN, SECRET, PASSWORD, KEY, COOKIE, AUTH]
+  pii: unlikely
+pullRequestPolicy:
+  minimumEvidence: E2
+  requiredTargets: [web]
+  requiredJourneys: [race-battle-draft, sandbox-clash, saved-progress, demos]
+releasePolicy:
+  minimumEvidence: E2
+  requiredTargets: [web]
+  requiredJourneys: [race-battle-draft, sandbox-clash, saved-progress, demos]
+  requireProtectedArtifacts: false
+  requireSecretScan: true

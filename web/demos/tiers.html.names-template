@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{own.name}} — armor + weapon tier evolution</title>
+  <link rel="stylesheet" href="../style/frame.css">
+  <link rel="stylesheet" href="../style/panels.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+    }
+  }
+  </script>
+  <style>
+    html, body { overflow: auto !important; height: auto !important; min-height: 100vh; display: block !important; }
+    body { background: #1a2030; padding: 24px; }
+    h1 { color: #f3c259; margin: 0 0 6px; font-size: 24px; letter-spacing: 0.04em; }
+    p.sub { color: #a3a99a; margin: 0 0 18px; max-width: 880px; line-height: 1.55; }
+    .row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .cell { background: #0e1218; border: 1px solid #2c374a; border-radius: 10px; padding: 10px; }
+    .cell h2 { margin: 0 0 6px; font-size: 14px; letter-spacing: 0.08em; color: #f3c259; text-align: center; }
+    .cell p  { margin: 6px 0 0; font-size: 12px; color: #a3a99a; line-height: 1.45; }
+    canvas { width: 100%; height: 320px; display: block; border-radius: 8px; background: #6cb04a; }
+    canvas[data-soldier] { height: 520px; }
+  </style>
+</head>
+<body>
+  <h1>🎬 Procedural fantasy characters — generated, not imported</h1>
+  <p class="sub">Every vertex of every model below is built at runtime in <code>web/art/anatomy.js</code> from THREE.js primitives (LatheGeometry, SphereGeometry, CylinderGeometry, etc.) at high segment counts. Polygon target: ~6,000 triangles per character, matching the reference Unity Low-Poly Axe Warrior. Live polygon counter on each cell.</p>
+  <div class="row" style="grid-template-columns: 1fr 1fr 1fr 1fr;">
+    <div class="cell"><h2>HUMANS</h2><canvas data-proc="humans"></canvas><p class="poly-tag" data-poly="humans">…</p></div>
+    <div class="cell"><h2>DWARVES</h2><canvas data-proc="dwarves"></canvas><p class="poly-tag" data-poly="dwarves">…</p></div>
+    <div class="cell"><h2>ELVES</h2><canvas data-proc="elves"></canvas><p class="poly-tag" data-poly="elves">…</p></div>
+    <div class="cell"><h2>SKELETONS</h2><canvas data-proc="skeletons"></canvas><p class="poly-tag" data-poly="skeletons">…</p></div>
+  </div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { sculptHumanoid } from '../art/sculpt.js';
+
+    const RACE_PALETTE = {
+      humans:    { skin: 0xe6c39a, armor: 0xc9a44a, helmet: 0xa6a6b0, pants: 0x4a3a2a, boot: 0x2a1f15, belt: 0x33231a, collar: 0xb8843e, gauntlet: 0x8a8a98 },
+      dwarves:   { skin: 0xd9a06d, armor: 0xa67838, helmet: 0x707378, pants: 0x3a2a1a, boot: 0x261810, belt: 0x2a1c12, collar: 0x8a5e2a, gauntlet: 0x707378, beard: true, beardColor: 0x6e3f1f },
+      elves:     { skin: 0xd2e6b4, armor: 0x88c870, helmet: 0x4a8a4a, pants: 0x305030, boot: 0x1f3520, belt: 0x2a3a26, collar: 0x68a868, gauntlet: 0x68b870, ears: true },
+      skeletons: { skin: 0xeee5d0, armor: 0xd8d0b8, helmet: 0x6a6a6a, pants: 0x2a2a2a, boot: 0x161616, belt: 0x1f1f1f, collar: 0x9a9a9a, gauntlet: 0x6a6a6a, bald: true, cape: 0x2a3556, tabard: 0x2a3556 },
+    };
+
+    function countTriangles(obj) {
+      let n = 0;
+      obj.traverse((m) => {
+        if (m.isMesh && m.geometry) {
+          const g = m.geometry;
+          if (g.index) n += g.index.count / 3;
+          else if (g.attributes && g.attributes.position) n += g.attributes.position.count / 3;
+        }
+      });
+      return Math.round(n);
+    }
+
+    function buildProcScene(canvas, raceKey) {
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+      renderer.setPixelRatio(window.devicePixelRatio);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.shadowMap.enabled = true; renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      const scene = new THREE.Scene(); scene.background = new THREE.Color(0xeeeeee);
+      const sun = new THREE.DirectionalLight(0xffffff, 2.4); sun.position.set(4, 8, 3); sun.castShadow = true;
+      sun.shadow.mapSize.set(1024, 1024); scene.add(sun);
+      scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+      const ground = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.MeshLambertMaterial({ color: 0xcccccc }));
+      ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+      const character = sculptHumanoid(RACE_PALETTE[raceKey] || RACE_PALETTE.humans);
+      scene.add(character);
+      const tris = countTriangles(character);
+      const tag = document.querySelector(`p[data-poly="${raceKey}"]`);
+      if (tag) tag.textContent = tris.toLocaleString() + ' triangles';
+      const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
+      camera.position.set(2.4, 1.8, 4.6); camera.lookAt(0, 1.1, 0);
+      function resize() { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+      resize();
+      const t0 = performance.now();
+      function loop() { const t = (performance.now() - t0) / 1000; character.rotation.y = -Math.PI * 0.20 + t * 0.3; renderer.render(scene, camera); requestAnimationFrame(loop); }
+      loop();
+    }
+    document.querySelectorAll('canvas[data-proc]').forEach((c) => buildProcScene(c, c.dataset.proc));
+  </script>
+</body>
+</html>
