@@ -1,0 +1,14 @@
+{
+  "name": "potyczka-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/release/build.mjs",
+    "test": "node tests/progress/save-file.mjs && node tools/release/build.mjs && node tests/tools/card-preview.mjs",
+    "gate": "node tools/release/one-round.mjs"
+  },
+  "dependencies": {
+    "@wisent-ai/stado-program": "github:wisent-ai/stado-program-js#semver:^0.1.0"
+  }
+}
