@@ -7,7 +7,7 @@
 // the race picker. The page shows no error.
 //
 // The run names PROBIERZ_TOOLKIT_ROOT and BASE_URL, the page the game is
-// served at (a checkout's web/ or its published Pages site).
+// served at (a checkout's built .wisent-output/web, or a released site).
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 

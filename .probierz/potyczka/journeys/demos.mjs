@@ -6,7 +6,7 @@
 // has. Neither page fails a request or reports an error.
 //
 // The run names PROBIERZ_TOOLKIT_ROOT and BASE_URL, the page the game is
-// served at (a checkout's web/ or its published Pages site).
+// served at (a checkout's built .wisent-output/web, or a released site).
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -56,8 +56,8 @@ try {
 
   const events = await page.call('weles_page_events', {});
   // fallback: page events with no failedRequests or consoleErrors list report none of them.
-  for (const failed of events?.failedRequests ?? []) broken.push(`a request failed: ${JSON.stringify(failed)}`);
-  for (const error of events?.consoleErrors ?? []) broken.push(`the page reported an error: ${typeof error === 'string' ? error : JSON.stringify(error)}`);
+  for (const failed of (Array.isArray(events?.failedRequests) ? events?.failedRequests : [])) broken.push(`a request failed: ${JSON.stringify(failed)}`);
+  for (const error of (Array.isArray(events?.consoleErrors) ? events?.consoleErrors : [])) broken.push(`the page reported an error: ${typeof error === 'string' ? error : JSON.stringify(error)}`);
 } catch (failure) {
   broken.push(failure.message);
 } finally {

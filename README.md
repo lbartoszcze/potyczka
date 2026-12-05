@@ -5,14 +5,27 @@ Not An Option* — pick a race, watch your army auto-fight a wave of another
 race, and draft one card per win between rounds. No install.
 
 ## ▶ Play in your browser
-**https://lbartoszcze.github.io/potyczka/**
+Each release of the game is served by Stado's site hosting; a checkout serves the same game once built (below).
 
 1. Pick your race — **Humans**, **Dwarves**, **Elves**, or **Skeletons**. Each has its own base stats and its own card pool.
 2. Watch your army auto-fight a wave of a different race.
 3. Win → draw 3 random race-specific cards (Iron Plate, Berserker Pact, Longbow, Raise Dead, ...). Pick one. Repeat.
 4. Lose → start a new run with any race.
 
-Camera: WASD or screen edge to pan, scroll to zoom. Source under [`web/`](web/), auto-deployed to GitHub Pages on every push.
+Camera: WASD or screen edge to pan, scroll to zoom. **Export save** downloads your progress as a file and **Import save** reads one back, checked whole first, in this or another browser; the game has no accounts.
+
+## Release
+
+`node tools/release/build.mjs` builds the game as a release serves it, into
+`.wisent-output/web`: [`web/`](web/) with THREE.js and Glina's art modules
+and card art beside it, each at the version
+[`tools/release/pins.json`](tools/release/pins.json) pins (three from the npm
+registry, checked against its published integrity; Glina at a commit). It
+packs `dist/potyczka-web.tar.gz`. A change reaches players only through
+Stado's change queue: the release's gate serves the build at loopback and
+plays one round in a browser through Probierz
+(`node tools/release/one-round.mjs`), and only a release that passed it is
+staged.
 
 ## Look and feel: design decisions
 
@@ -38,8 +51,8 @@ not retain previous GPU buffers.
 
 The game is tested as a player plays it, in a real browser, by the journeys
 under `.probierz/potyczka/journeys/` (`probierz run web --app potyczka`, with
-`BASE_URL` naming where the game is served: a checkout's `web/` or the
-published Pages site):
+`BASE_URL` naming where the game is served: a checkout's built
+`.wisent-output/web`, or a released site):
 
 - `race-battle-draft.mjs`: with no saved progress the races are offered; the
   first unlocked race picked starts round 1 against an army of another race,

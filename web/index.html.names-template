@@ -9,7 +9,8 @@
   <script type="importmap">
   {
     "imports": {
-      "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+      "three": "./vendor/three/three.module.js",
+      "three/addons/": "./vendor/three/addons/"
     }
   }
   </script>
@@ -33,6 +34,11 @@
   </div>
   <div id="sandbox" class="hidden"></div>
   <div id="banner" class="hidden"></div>
+  <div id="save-tools">
+    <button id="save-export" type="button">Export save</button>
+    <button id="save-import" type="button">Import save</button>
+    <input id="save-file" type="file" accept="application/json,.json" hidden>
+  </div>
   <script type="module" src="game.js"></script>
 </body>
 </html>

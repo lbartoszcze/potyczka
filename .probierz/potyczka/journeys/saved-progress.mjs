@@ -16,7 +16,7 @@
 //   fresh.
 //
 // The run names PROBIERZ_TOOLKIT_ROOT, PROBIERZ_ARTIFACTS and BASE_URL, the
-// page the game is served at (a checkout's web/ or its published Pages site).
+// page the game is served at (a checkout's built .wisent-output/web, or a released site).
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -72,7 +72,7 @@ async function visit(name, saved, body) {
 async function consoleErrors(page) {
   const events = await page.call('weles_page_events', {});
   // fallback: page events with no consoleErrors list report none; an error is said by its text, else its message, else whole.
-  return (events?.consoleErrors ?? []).map((each) => (typeof each === 'string' ? each : each.text ?? each.message ?? JSON.stringify(each)));
+  return ((Array.isArray(events?.consoleErrors) ? events?.consoleErrors : [])).map((each) => (typeof each === 'string' ? each : each.text ?? each.message ?? JSON.stringify(each)));
 }
 
 const progress = (fields) => JSON.stringify({ gold: 0, lifetimeGold: 0, unlocked: ['humans'], best: {}, runs: 0, userXp: 0, factionXp: {}, ...fields });

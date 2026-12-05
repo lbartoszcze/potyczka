@@ -1,0 +1,26 @@
+{
+  "why": "What every release of the browser game carries beside its own code, each at the version pinned here (decisions D2 and D4 of plany-v2/potyczka/game, made up by an agent, not the operator). three is fetched from the npm registry and checked against the integrity the registry published for it (https://registry.npmjs.org/three/0.160.0, dist.integrity), so a release never loads THREE.js from another origin; Glina's art modules and card art are taken from its repository at the commit pinned here, so the game draws what Glina draws instead of a copy that drifted from it.",
+  "three": {
+    "version": "0.160.0",
+    "tarball": "https://registry.npmjs.org/three/-/three-0.160.0.tgz",
+    "integrity": "sha512-DLU8lc0zNIPkM7rH5/e1Ks1Z8tWCGRq6g8mPowdDJpw1CFBJMU7UoJjC6PefXW7z//SSl0b2+GCw14LB+uDhng==",
+    "files": {
+      "package/build/three.module.js": "vendor/three/three.module.js",
+      "package/examples/jsm/objects/MarchingCubes.js": "vendor/three/addons/objects/MarchingCubes.js"
+    }
+  },
+  "glina": {
+    "version": "3.0.0",
+    "repository": "https://github.com/wisent-ai/glina",
+    "commit": "6cfbc36f165e59079f43db8a2105a856264f2e21",
+    "paths": {
+      "src/anatomy.js": "glina/anatomy.js",
+      "src/sculpt.js": "glina/sculpt.js",
+      "src/sculpt-gear.js": "glina/sculpt-gear.js",
+      "src/art/card-art.js": "glina/art/card-art.js",
+      "src/art/loader.js": "glina/art/loader.js",
+      "src/art/weapons.js": "glina/art/weapons.js",
+      "assets/cards": "glina/assets/cards"
+    }
+  }
+}
